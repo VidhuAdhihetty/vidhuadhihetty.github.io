@@ -7,6 +7,9 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.22/dist/contrib/auto-render.min.js"></script>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Roboto', sans-serif; background-color: #fff; color: #000; }
@@ -24,7 +27,7 @@
         nav ul li a:hover { color: #ccc; }
 
         .container { max-width: 900px; margin: 0 auto; padding: 60px 50px; }
-        h1 { font-size: 30px; font-weight: bolder; font-style: italic; margin-bottom: 24px; line-height: 1.1; }
+        h1 { font-size: 30px; font-weight: 700; font-style: normal; margin-bottom: 24px; line-height: 1.1; }
         h2 { font-size: 18px; font-weight: bold; margin: 36px 0 14px; }
         p, li { font-size: 16px; line-height: 1.8; color: #333; }
         .intro p { margin-bottom: 12px; }
@@ -39,9 +42,11 @@
         }
         #hodge-inputs { display: flex; gap: 8px; flex-wrap: wrap; }
         #hodge-inputs .cell { text-align: center; }
-        #hodge-inputs .cell span { display: block; font-size: 13px; color: #555; margin-bottom: 4px; }
+        #hodge-inputs .cell .lbl { display: block; font-size: 15px; color: #555; margin-bottom: 4px; }
         #hodge-inputs input { width: 72px; }
         .meta { font-size: 14px; color: #555; margin-top: 14px; }
+        .katex { font-size: 1.08em; }
+        td .katex { font-size: 1.05em; }
         .buttons { margin-top: 20px; display: flex; gap: 12px; }
         button {
             font: 500 15px 'Roboto', sans-serif; letter-spacing: 0.5px; padding: 10px 22px;
@@ -97,14 +102,14 @@
     <div class="container">
         <h1>Hodge Representations of Simple Lie Algebras</h1>
         <div class="intro">
-            <p>Given a weight <i>w</i> and Hodge numbers h<sup>w,0</sup>, &hellip;, h<sup>0,w</sup>, this tool
-            finds every irreducible representation V of a simple Lie algebra, of dimension
-            D = &Sigma; h<sup>p,q</sup>, together with a real form, that carries a Hodge structure with exactly
-            those Hodge numbers.</p>
-            <p>For each real form it searches over cocharacters
-            l = &Sigma; b<sub>i</sub> &varpi;<sub>i</sub><sup>&or;</sup> with b<sub>i</sub> &equiv; 2&epsilon;<sub>i</sub> (mod 4)
-            for the standard Vogan coloring &epsilon;, |b<sub>i</sub>| &le; 2w and l(&lambda;) = w, and keeps those whose
-            eigenvalue w &minus; 2k occurs with multiplicity h<sup>w&minus;k,k</sup>.</p>
+            <p>Given a weight \(w\) and Hodge numbers \(h^{w,0}, \dots, h^{0,w}\), this tool
+            finds every irreducible representation \(V\) of a simple Lie algebra \(\mathfrak g\), of dimension
+            \(D = \sum_{p+q=w} h^{p,q}\), together with a real form of \(\mathfrak g\), that carries a Hodge
+            structure with exactly those Hodge numbers.</p>
+            <p>For each real form it searches over cocharacters</p>
+            <p>\[ l = \sum_{i=1}^{r} b_i\, \varpi_i^\vee, \qquad b_i \equiv 2\varepsilon_i \pmod 4, \qquad |b_i| \le 2w, \qquad l(\lambda) = w, \]</p>
+            <p>where \(\varepsilon\) is the standard Vogan coloring of the real form and \(\lambda\) is the highest weight,
+            and keeps those for which each eigenvalue \(w - 2k\) of \(l\) on \(V\) occurs with multiplicity \(h^{w-k,k}\).</p>
             <p>The computation runs entirely in your browser (Python via
             <a href="https://pyodide.org" target="_blank">Pyodide</a>). Small dimensions take seconds; dimensions
             in the hundreds can take many minutes.</p>
@@ -113,7 +118,7 @@
         <form id="form">
             <div class="row">
                 <div>
-                    <label for="weight">Weight w</label>
+                    <label for="weight">Weight \(w\)</label>
                     <input type="number" id="weight" min="1" max="12" step="1" value="2">
                 </div>
             </div>
@@ -133,8 +138,10 @@
 
     <script>
     (() => {
-        const SUB = { "0": "₀", "1": "₁", "2": "₂", "3": "₃", "4": "₄", "5": "₅", "6": "₆", "7": "₇", "8": "₈", "9": "₉" };
-        const sub = (n) => String(n).split("").map((c) => SUB[c] || c).join("");
+        // LaTeX -> HTML with KaTeX (falls back to the raw source until KaTeX has loaded)
+        const tex = (src, display = false) => window.katex
+            ? katex.renderToString(src, { displayMode: display, throwOnError: false })
+            : src;
 
         const weightEl = document.getElementById("weight");
         const hodgeBox = document.getElementById("hodge-inputs");
@@ -156,7 +163,7 @@
             for (let k = 0; k <= w; k++) {
                 const cell = document.createElement("div");
                 cell.className = "cell";
-                cell.innerHTML = `<span>h<sup>${w - k},${k}</sup></span>`;
+                cell.innerHTML = `<div class="lbl">${tex(`h^{${w - k},${k}}`)}</div>`;
                 const input = document.createElement("input");
                 input.type = "number"; input.min = "0"; input.step = "1";
                 input.value = old.length === w + 1 ? old[k] : init[k];
@@ -182,16 +189,16 @@
             const D = hodge.reduce((a, b) => a + b, 0);
             if (!errors.length && D < 2) errors.push("The dimension (sum of the Hodge numbers) must be at least 2.");
             if (!errors.length && hodge.some((h, k) => h !== hodge[w - k]))
-                warnings.push("These Hodge numbers are not symmetric (h^{p,q} ≠ h^{q,p}), so no real Hodge structure has them.");
+                warnings.push(`These Hodge numbers are not symmetric (${tex("h^{p,q} \\neq h^{q,p}")}), so no real Hodge structure has them.`);
             if (!errors.length && D > 120)
-                warnings.push(`Dimension ${D} is large: expect anywhere from minutes to an hour in the browser.`);
+                warnings.push(`Dimension ${tex("D = " + D)} is large: expect anywhere from minutes to an hour in the browser.`);
             return { w, hodge, D, errors, warnings };
         }
 
         let running = false, ready = false;
         function refresh() {
             const { D, errors, warnings } = validate();
-            dimLine.textContent = errors.length ? "" : `Dimension D = ${D}`;
+            dimLine.innerHTML = errors.length ? "" : `Dimension ${tex("D = " + D)}`;
             warnBox.innerHTML = [...errors, ...warnings].map((m) => `<div class="warn">${m}</div>`).join("");
             runBtn.disabled = !ready || running || errors.length > 0;
         }
@@ -263,14 +270,14 @@
         // ---- output ----
         function fmtWeight(hw) {
             // highest weight as a sum of fundamental weights, e.g. 2ϖ₁ + ϖ₃
-            const terms = hw.map((m, i) => (m ? `${m === 1 ? "" : m}ϖ${sub(i + 1)}` : null)).filter(Boolean);
-            return terms.length ? terms.join(" + ") : "0";
+            const terms = hw.map((m, i) => (m ? `${m === 1 ? "" : m}\\varpi_{${i + 1}}` : null)).filter(Boolean);
+            return tex(terms.length ? terms.join(" + ") : "0");
         }
         function algebra(family, rank) {
             const t = { "su(p,q)": "A", "so(2p,2q+1)": "B", "sp(p,q)": "C", "sp(r,R)": "C",
                         "so(2p,2q)": "D", "so*(2r)": "D", "EII": "E", "EIII": "E", "EV": "E", "EVI": "E",
                         "EVII": "E", "EVIII": "E", "EIX": "E", "FI": "F", "FII": "F", "G": "G" }[family];
-            return t + sub(rank);
+            return tex(`${t}_{${rank}}`);
         }
         function fmtVector(v) {
             const s = "(" + v.join(", ") + ")";
@@ -278,6 +285,16 @@
             return `<details><summary>${v.length} entries</summary><div class="mono">${s}</div></details>`;
         }
         const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+        function fmtRealForm(name) {
+            // "su(44,8)", "sp(2,R)", "so*(8)", "EII = e6(2)" -> LaTeX
+            let m;
+            if ((m = name.match(/^(su|so|sp)\((\d+),R\)$/))) return tex(`\\mathfrak{${m[1]}}(${m[2]},\\mathbb{R})`);
+            if ((m = name.match(/^(su|so|sp)\((\d+),(\d+)\)$/))) return tex(`\\mathfrak{${m[1]}}(${m[2]},${m[3]})`);
+            if ((m = name.match(/^so\*\((\d+)\)$/))) return tex(`\\mathfrak{so}^*(${m[1]})`);
+            if ((m = name.match(/^(\w+) = ([efg])(\d)\((-?\d+)\)$/)))
+                return tex(`\\mathrm{${m[1]}} = \\mathfrak{${m[2]}}_{${m[3]}(${m[4]})}`);
+            return esc(name);
+        }
 
         function renderResults(msg) {
             const { w, hodge } = readInputs();
@@ -286,13 +303,13 @@
                 html += `<p>No representation of a simple Lie algebra carries a Hodge structure with these Hodge numbers (among the real forms searched).</p>`;
             } else {
                 html += `<p>${msg.results.length} match${msg.results.length === 1 ? "" : "es"}; one cocharacter is shown for each (representation, family of real forms).
-                         b is listed in GAP's node order, which is Bourbaki's except for F₄.</p>
-                    <table><thead><tr><th>Algebra</th><th>Highest weight λ</th><th>Real form</th><th>b</th></tr></thead><tbody>`;
+                         ${tex("b = (b_1, \\dots, b_r)")} is listed in GAP's node order, which is Bourbaki's except for ${tex("F_4")}.</p>
+                    <table><thead><tr><th>Algebra</th><th>Highest weight ${tex("\\lambda")}</th><th>Real form</th><th>${tex("b")}</th></tr></thead><tbody>`;
                 for (const r of msg.results) {
                     const bBour = r.family === "FI" || r.family === "FII"
                         ? `<div class="meta">Bourbaki order: <span class="mono">(${r.b_bourbaki.join(", ")})</span></div>` : "";
                     html += `<tr><td>${algebra(r.family, r.hw.length)}</td><td>${fmtWeight(r.hw)}</td>
-                             <td>${esc(r.real_form)}</td><td>${fmtVector(r.b)}${bBour}</td></tr>`;
+                             <td>${fmtRealForm(r.real_form)}</td><td>${fmtVector(r.b)}${bBour}</td></tr>`;
                 }
                 html += `</tbody></table>`;
             }
@@ -302,6 +319,13 @@
         }
 
         buildHodgeInputs();
+        window.addEventListener("load", () => {
+            renderMathInElement(document.querySelector(".container"), {
+                delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
+                ignoredClasses: ["katex"],
+            });
+            buildHodgeInputs();
+        });
         setStatus("Loading Python in your browser (first visit downloads about 10 MB)…");
         startWorker();
     })();
