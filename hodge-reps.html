@@ -64,6 +64,8 @@
         th { font-weight: 500; border-bottom: 2px solid #000; }
         .mono { font-family: 'Roboto Mono', monospace; font-size: 13px; word-break: break-all; }
         details summary { cursor: pointer; color: #333; }
+        details.output { margin-top: 36px; }
+        details.output > summary { font-size: 18px; font-weight: bold; color: #000; margin-bottom: 14px; }
         pre {
             background: #f6f6f6; padding: 14px; border-radius: 4px; overflow-x: auto;
             font: 13px/1.5 'Roboto Mono', monospace; white-space: pre-wrap; word-break: break-all;
@@ -314,7 +316,7 @@
                 }
                 html += `</tbody></table>`;
             }
-            html += `<h2>Program output</h2><pre>${esc(msg.text)}</pre>
+            html += `<details class="output"><summary>Program output</summary><pre>${esc(msg.text)}</pre></details>
                      <p class="meta">Source: <a href="hodge/gap_weights.py" target="_blank">gap_weights.py</a></p>`;
             resultsEl.innerHTML = html;
         }
