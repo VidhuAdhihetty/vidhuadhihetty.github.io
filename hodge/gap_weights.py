@@ -296,14 +296,21 @@ def _cocharacter_search(w: int, rep: Representation, hodgeNums: list[int],
                         colorings, prune: bool = True, all_cochars: bool = False) -> list[dict]:
     """Shared search. colorings yields (p, real_form_name, eps) triples.
 
-    For each coloring, look at b with |b_i| <= 2w and b_i = 2*eps_i (mod 4) and
-    l_phi(lambda) = w, where l_phi = sum_i b_i varpi_i^vee, and record the
-    l_phi-eigenvalues on all weights of rep.
+    For each coloring, look at b with |b_i| <= top - bottom and b_i = 2*eps_i
+    (mod 4) and l_phi(lambda) = top, where l_phi = sum_i b_i varpi_i^vee, and
+    record the l_phi-eigenvalues on all weights of rep.
+
+    Here top and bottom are the largest and smallest eigenvalues p - q with
+    h^{p,q} != 0. Normally top = w and bottom = -w, but leading and trailing zero
+    Hodge numbers lower top: [0, 1, 21, 1, 0] in weight 4 (a cubic fourfold) has
+    eigenvalues 2, 0, -2 only, exactly like [1, 21, 1] in weight 2, so lambda,
+    the top weight, must have eigenvalue 2, not 4. Every eigenvalue lies in
+    [bottom, top] and b_i is a difference of two of them, which gives the bound.
 
     prune=True (default): return only the b whose eigenvalues give exactly
     hodgeNums, found by a pruned search (_pruned_b) that stays fast at high rank.
     prune=False: try every b (the number grows exponentially with the rank) and
-    return all with l_phi(lambda) = w, matching or not.
+    return all with l_phi(lambda) = top, matching or not.
     """
     if len(hodgeNums) != w + 1:
         raise ValueError(f"hodgeNums must have w + 1 = {w + 1} entries")
@@ -311,6 +318,10 @@ def _cocharacter_search(w: int, rep: Representation, hodgeNums: list[int],
         print(f"warning: sum(hodgeNums) = {sum(hodgeNums)} != dim V = {rep.dim}")
 
     expected = Counter({w - 2 * k: h for k, h in enumerate(hodgeNums) if h})
+    if not expected:
+        raise ValueError("all Hodge numbers are 0")
+    top, bottom = max(expected), min(expected)   # = w, -w unless some h^{w-k,k} = 0
+    bound = top - bottom
     inv = _inverse_cartan_transpose(rep.cartan)
     lam_coords = _root_coords(rep.highest_weight, inv)
 
@@ -325,9 +336,9 @@ def _cocharacter_search(w: int, rep: Representation, hodgeNums: list[int],
         hodge = {v: expected[v] for v in sorted(expected, reverse=True)}
         results = []
         for p, name, eps in colorings:
-            choices = [[b for b in range(-2 * w, 2 * w + 1) if (b - 2 * e) % 4 == 0]
+            choices = [[b for b in range(-bound, bound + 1) if (b - 2 * e) % 4 == 0]
                        for e in eps]
-            gen = _pruned_b(w, choices, lam_coords, weights_d, expected, order)
+            gen = _pruned_b(top, choices, lam_coords, weights_d, expected, order)
             if not all_cochars:
                 # stop at the first match: take it straight from the generator
                 # (sorted(gen) would first run the whole search)
@@ -344,11 +355,11 @@ def _cocharacter_search(w: int, rep: Representation, hodgeNums: list[int],
     weight_coords = [(_root_coords(mu, inv), mult) for mu, mult in rep.weights]
     results = []
     for p, name, eps in colorings:
-        # allowed values of b_i: |b_i| <= 2w and b_i = 2 eps_i (mod 4)
-        choices = [[b for b in range(-2 * w, 2 * w + 1) if (b - 2 * e) % 4 == 0]
+        # allowed values of b_i: |b_i| <= top - bottom and b_i = 2 eps_i (mod 4)
+        choices = [[b for b in range(-bound, bound + 1) if (b - 2 * e) % 4 == 0]
                    for e in eps]
         for b in product(*choices):
-            if sum(bi * ci for bi, ci in zip(b, lam_coords)) != w:
+            if sum(bi * ci for bi, ci in zip(b, lam_coords)) != top:
                 continue
             dist: Counter = Counter()
             for coords, mult in weight_coords:

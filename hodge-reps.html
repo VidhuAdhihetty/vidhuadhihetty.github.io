@@ -107,9 +107,10 @@
             \(D = \sum_{p+q=w} h^{p,q}\), together with a real form of \(\mathfrak g\), that carries a Hodge
             structure with exactly those Hodge numbers.</p>
             <p>For each real form it searches over cocharacters</p>
-            <p>\[ l = \sum_{i=1}^{r} b_i\, \varpi_i^\vee, \qquad b_i \equiv 2\varepsilon_i \pmod 4, \qquad |b_i| \le 2w, \qquad l(\lambda) = w, \]</p>
-            <p>where \(\varepsilon\) is the standard Vogan coloring of the real form and \(\lambda\) is the highest weight,
-            and keeps those for which each eigenvalue \(w - 2k\) of \(l\) on \(V\) occurs with multiplicity \(h^{w-k,k}\).</p>
+            <p>\[ l = \sum_{i=1}^{r} b_i\, \varpi_i^\vee, \qquad b_i \equiv 2\varepsilon_i \pmod 4, \qquad |b_i| \le 2m, \qquad l(\lambda) = m, \]</p>
+            <p>where \(\varepsilon\) is the standard Vogan coloring of the real form, \(\lambda\) is the highest weight, and
+            \(m = \max\{\,p - q : h^{p,q} \neq 0\,\}\) (so \(m = w\) unless \(h^{w,0} = 0\)). It keeps those for which each
+            eigenvalue \(w - 2k\) of \(l\) on \(V\) occurs with multiplicity \(h^{w-k,k}\).</p>
             <p>The computation runs entirely in your browser (Python via
             <a href="https://pyodide.org" target="_blank">Pyodide</a>). Small dimensions take seconds; dimensions
             in the hundreds can take many minutes.</p>
